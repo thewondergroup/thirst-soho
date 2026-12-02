@@ -473,6 +473,7 @@ footer {
   .drink-info .desc, .wine-info .desc { font-size:.85rem; }
 }
 .site-credit{text-align:center;padding:28px 24px 0;font-family:'Julius Sans One',sans-serif;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase}.site-credit a{color:rgba(255,255,255,.35);transition:color .3s}.site-credit a:hover{color:#c9a84c}
+.price-key{margin-top:24px;font-family:var(--font-ui);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--white-50)}.price-key span{color:var(--gold)}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Thirst", "item": "https://thirstbar.com/"}, {"@type": "ListItem", "position": 2, "name": "Thirst Soho", "item": "https://thirstbar.com/soho/"}, {"@type": "ListItem", "position": 3, "name": "Drinks Menu", "item": "https://thirstbar.com/soho/menu"}]}
@@ -554,13 +555,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="hour-times">Sun–Fri: 18:00–20:00<br>Sat: 17:00–18:00</div>
     </div>
   </div>
+  <p class="price-key">Prices shown as Normal · Happy Hour · <span>Stupid Hour</span></p>
 </div>
 
 <!-- Category Tabs -->
 <div class="cat-tabs" id="catTabs">
   <div class="cat-tabs-inner">
     <div class="cat-tab active" data-target="cocktails">Cocktails</div>
-    <div class="cat-tab" data-target="wine">Wine & Bubbles</div>
+    <div class="cat-tab" data-target="wine">Wine & Champagne</div>
     <div class="cat-tab" data-target="beer">Beer & Cider</div>
     <div class="cat-tab" data-target="na">Non-Alcoholic</div>
     <div class="cat-tab" data-target="packages">Packages</div>
@@ -784,7 +786,7 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
 
   function priceHTML(val,label,isStupid){
     if(!val||val==='N/A'||val==='n/a'||val==='-'||val==='')
-      return `<div class="price-col${isStupid?' stupid':''}"><div class="price-label">${label}</div><div class="price-val na">—</div></div>`;
+      return '';
     const price=val.startsWith('£')?val:'£'+val;
     return `<div class="price-col${isStupid?' stupid':''}"><div class="price-label">${label}</div><div class="price-val">${price}</div></div>`;
   }
@@ -798,15 +800,16 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
       groups[sub].push(item);
     });
 
-    let html='<div class="drinks-section reveal-up"><div class="cat-header"><div class="cat-divider"></div><h2>Cocktails</h2><p class="cat-sub">House favourites, classics and more</p></div>';
-    
-    for(const [sub,drinks] of Object.entries(groups)){
+    let html='<div class="drinks-section reveal-up"><div class="cat-header"><div class="cat-divider"></div><h2>Cocktails</h2><p class="cat-sub">Signatures, house favourites, martinis and classics</p></div>';
+    const ORDER=['Signatures','House Favourites','Martini','Classics','Bubbles'];
+    const ordered=Object.entries(groups).sort((a,b)=>{const ia=ORDER.indexOf(a[0]),ib=ORDER.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib);});
+    for(const [sub,drinks] of ordered){
       html+=`<div class="sub-cat">${sub}</div><div class="drink-grid">`;
       drinks.forEach(d=>{
         const isPremium=d.premium&&d.premium.toLowerCase()==='yes';
         const nameClass=isPremium?' class="premium"':'';
         const tag=isPremium?'<span class="premium-tag">Super Premium</span>':'';
-        html+=`<div class="drink-card"><div class="drink-info"><h3${nameClass}>${d.name} ${tag}</h3><p class="desc">${d.description||''}</p></div><div class="drink-prices">${priceHTML(d.stupid,'Stupid',true)}${priceHTML(d.happy,'Happy',false)}${priceHTML(d.normal,'Normal',false)}</div></div>`;
+        html+=`<div class="drink-card"><div class="drink-info"><h3${nameClass}>${d.name} ${tag}</h3><p class="desc">${d.description||''}</p></div><div class="drink-prices">${priceHTML(d.normal,'Normal',false)}${priceHTML(d.happy,'Happy Hour',false)}${priceHTML(d.stupid,'Stupid Hour',true)}</div></div>`;
       });
       html+='</div>';
     }
@@ -824,9 +827,10 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
       groups[sub].push(item);
     });
 
-    let html='<div class="drinks-section reveal-up"><div class="cat-header"><div class="cat-divider"></div><h2>Wine &amp; Bubbles</h2><p class="cat-sub">By the glass or by the bottle</p></div>';
-    
-    for(const [sub,wines] of Object.entries(groups)){
+    let html='<div class="drinks-section reveal-up"><div class="cat-header"><div class="cat-divider"></div><h2>Wine &amp; Champagne</h2><p class="cat-sub">By the glass or by the bottle</p></div>';
+    const ORDER=['White Wine','Rosé Wine','Red Wine','Prosecco & Champagne'];
+    const ordered=Object.entries(groups).sort((a,b)=>{const ia=ORDER.indexOf(a[0]),ib=ORDER.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib);});
+    for(const [sub,wines] of ordered){
       html+=`<div class="sub-cat">${sub}</div><div class="drink-grid">`;
       wines.forEach(w=>{
         const p1Label=w.price1label||'175ml';
@@ -848,7 +852,7 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
       const price=b.price?(b.price.startsWith('£')?b.price:'£'+b.price):'';
       html+=`<div class="beer-card"><div class="beer-info"><h3>${b.name}</h3><p class="beer-meta">${b.origin||''} · ${b.size||''}</p></div><div class="beer-price">${price}</div></div>`;
     });
-    html+='</div><p class="pkg-note" style="margin-top:32px">Spirit bottles come with our regular mixers; Red Bull is not included and is charged separately. All prices include VAT.</p></div>';
+    html+='</div></div>';
     container.innerHTML=html;
     container.style.display='';
   }
@@ -863,7 +867,7 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
     if(mocktails.length){
       html+='<div class="sub-cat">Mocktails</div><div class="drink-grid">';
       mocktails.forEach(d=>{
-        html+=`<div class="drink-card"><div class="drink-info"><h3>${d.name}</h3><p class="desc">${d.description||''}</p></div><div class="drink-prices">${priceHTML(d.stupid,'Stupid',true)}${priceHTML(d.happy,'Happy',false)}${priceHTML(d.normal,'Normal',false)}</div></div>`;
+        html+=`<div class="drink-card"><div class="drink-info"><h3>${d.name}</h3><p class="desc">${d.description||''}</p></div><div class="drink-prices">${priceHTML(d.normal,'Normal',false)}${priceHTML(d.happy,'Happy Hour',false)}${priceHTML(d.stupid,'Stupid Hour',true)}</div></div>`;
       });
       html+='</div>';
     }
@@ -887,7 +891,7 @@ setTimeout(()=>{document.querySelectorAll('.reveal-up').forEach(el=>el.classList
       const price=p.price?(p.price.startsWith('£')?p.price:'£'+p.price):'';
       html+=`<div class="pkg-card"><h3>${p.name}</h3><p class="pkg-desc">${p.description||''}</p><div class="pkg-price">${price}</div></div>`;
     });
-    html+='</div></div>';
+    html+='</div><p class="pkg-note" style="margin-top:32px">Spirit bottles come with our regular mixers; Red Bull is not included and is charged separately. All prices include VAT.</p></div>';
     container.innerHTML=html;
     container.style.display='';
   }
